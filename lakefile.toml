@@ -1,0 +1,10 @@
+name = "Buffalo"
+version = "0.1.0"
+defaultTargets = ["buffalo"]
+
+[[lean_lib]]
+name = "Buffalo"
+
+[[lean_exe]]
+name = "buffalo"
+root = "Main"
