@@ -1,9 +1,14 @@
 name = "Buffalo"
 version = "0.1.0"
 defaultTargets = ["buffalo"]
+testDriver = "BuffaloTest"
 
 [[lean_lib]]
 name = "Buffalo"
+
+[[lean_lib]]
+name = "BuffaloTest"
+globs = ["BuffaloTest.+"]
 
 [[lean_exe]]
 name = "buffalo"
