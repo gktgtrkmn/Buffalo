@@ -2,3 +2,5 @@
 -- Import modules here that should be built as part of the library.
 import Buffalo.Grammar
 import Buffalo.Yield
+import Buffalo.Chart
+import Buffalo.Svg

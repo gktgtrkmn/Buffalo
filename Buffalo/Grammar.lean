@@ -6,46 +6,63 @@ inductive Word where
   | verb                         -- V: "buffalo" (to bully)
   deriving Repr, DecidableEq, Inhabited
 
-/-- A leaf of category `c`.-/
-inductive Leaf: Word -> Type where
-  | buffalo {c : Word} : Leaf c
-  deriving Repr, DecidableEq
-
-abbrev PN := Leaf .city
-abbrev N  := Leaf .noun
-abbrev V  := Leaf .verb
-
 inductive Number where
   | sg                           -- Buffalo (the city)
   | pl                           -- buffalo (bison)
   deriving Repr, DecidableEq, Inhabited
 
-inductive Reading : Number -> Type where
-  | city : Reading .sg          -- the city
-  | people : Reading .pl        -- the people / team of Buffalo
+inductive Sym where
+  | word (w : Word)
+  | np (k : Number)
+  | rc
+  | vp
+  | s
+  deriving Repr, DecidableEq, Inhabited
+
+@[match_pattern] abbrev PN : Sym := .word .city
+@[match_pattern] abbrev N  : Sym := .word .noun
+@[match_pattern] abbrev V  : Sym := .word .verb
+
+inductive Rule : Sym -> List Sym -> Type where
+  | bison : Rule (.np .pl) [N]                        -- NP -> N
+  | buffaloBison : Rule (.np .pl) [PN, N]             -- NP -> PN N
+  | city : Rule (.np .sg) [PN]                        -- the city
+  | people : Rule (.np .pl) [PN]                      -- the people / team of Buffalo
+  | relative {k : Number} : Rule (.np k) [.np k, .rc] -- NP -> NP RC
+  | clause : Rule .rc [.np .pl, V]                    -- RC -> NP V   (NP is the clause's subject)
+  | intrans : Rule .vp [V]                            -- VP -> V
+  | trans {k : Number} : Rule .vp [V, .np k]          -- VP -> V NP
+  | decl : Rule .s [.np .pl, .vp]                     -- S -> NP VP   (subject must agree with "buffalo")
+  | imp : Rule .s [.vp]                               -- S -> VP
   deriving Repr
 
 mutual
 
-  inductive NP : Number -> Type where
-    | n (n : N) : NP .pl                                -- NP -> N
-    | pnN (pn : PN) (n : N) : NP .pl                    -- NP -> PN N
-    | pn {k : Number} (r : Reading k) (pn : PN) : NP k  -- NP -> PN
-    | rc {k : Number} (np : NP k) (rc : RC) : NP k      -- NP -> NP RC
+  inductive Tree : Sym -> Type where
+    | word (w : Word) : Tree (.word w)
+    | node {sym : Sym} {syms : List Sym} (rule : Rule sym syms) (parts : Parts syms) : Tree sym
     deriving Repr
 
-  inductive RC where
-    | mk (np : NP .pl) (v : V)  -- RC -> NP V   (NP is the clause's subject)
+  inductive Parts : List Sym -> Type where
+    | nil : Parts []
+    | cons {sym : Sym} {syms : List Sym} (head : Tree sym) (tail : Parts syms) : Parts (sym :: syms)
     deriving Repr
 
 end
 
-inductive VP where
-  | intrans (v : V)                           -- VP -> V
-  | trans (v : V) {k : Number} (obj : NP k)   -- VP -> V NP
+abbrev Tree.pn : Tree PN := .word .city
+abbrev Tree.n  : Tree N  := .word .noun
+abbrev Tree.v  : Tree V  := .word .verb
 
-inductive S where
-  | decl (subj : NP .pl) (vp : VP)  -- S -> NP VP   (subject must agree with "buffalo")
-  | imp (vp : VP)                   -- S -> VP
+abbrev Builder (sym : Sym) : List Sym -> Type
+  | []           => Tree sym
+  | part :: rest => Tree part -> Builder sym rest
+
+def Builder.make {sym : Sym} : (syms : List Sym) -> (Parts syms -> Tree sym) -> Builder sym syms
+  | [], f        => f .nil
+  | _ :: rest, f => fun t => Builder.make rest (f <| .cons t ·)
+
+instance {sym : Sym} {syms : List Sym} : CoeFun (Rule sym syms) fun _ => Builder sym syms where
+  coe rule := Builder.make syms (.node rule)
 
 end Buffalo

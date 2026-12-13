@@ -1,64 +1,64 @@
 import Buffalo.Grammar
 
 namespace Buffalo.Examples
-open Buffalo
+open Buffalo Rule
 
 -- "buffalo" (bison)
-example : NP .pl := .n .buffalo
+example : Tree (.np .pl) := bison .n
 
 -- "Buffalo buffalo" (bison from Buffalo)
-example : NP .pl := .pnN .buffalo .buffalo
+example : Tree (.np .pl) := buffaloBison .pn .n
 
 -- "Buffalo" (the city, singular)
-example : NP .sg := .pn .city .buffalo
+example : Tree (.np .sg) := city .pn
 
 -- the city is never plural
 #guard_msgs (drop info) in
-#check_failure (NP.pn .city .buffalo : NP .pl)
+#check_failure (city .pn : Tree (.np .pl))
 
 -- bare "buffalo" is never singular
 #guard_msgs (drop info) in
-#check_failure (NP.n .buffalo : NP .sg)
+#check_failure (bison .n : Tree (.np .sg))
 
 -- "buffalo [buffalo buffalo]" = bison [that bison bully] = plural
-example : NP .pl := .rc (.n .buffalo) (.mk (.n .buffalo) .buffalo)
+example : Tree (.np .pl) := relative (bison .n) (clause (bison .n) .v)
 
 -- "Buffalo [Buffalo buffalo buffalo]" = the city [that Bufffalo bison bully] = singular
-example : NP .sg := .rc (.pn .city .buffalo) (.mk (.pnN .buffalo .buffalo) .buffalo)
+example : Tree (.np .sg) := relative (city .pn) (clause (buffaloBison .pn .n) .v)
 
 -- "buffalo [buffalo buffalo] [buffalo buffalo]" = stacked relatives keep the index
-example : NP .pl := .rc (.rc (.n .buffalo) (.mk (.n .buffalo) .buffalo))
-                        (.mk (.n .buffalo) .buffalo)
+example : Tree (.np .pl) := relative (relative (bison .n) (clause (bison .n) .v))
+                                     (clause (bison .n) .v)
 
 -- plural head cant yield a singular NP
 #guard_msgs (drop info) in
-#check_failure (NP.rc (.n .buffalo) (.mk (.n .buffalo) .buffalo) : NP .sg)
+#check_failure (relative (bison .n) (clause (bison .n) .v) : Tree (.np .sg))
 
 -- "[that] buffalo buffalo" = [that] bison bully
-example : RC := .mk (.n .buffalo) .buffalo
+example : Tree .rc := clause (bison .n) .v
 
 -- "[that] Buffalo buffalo buffalo" = [that] Buffalo bison bully
-example : RC := .mk (.pnN .buffalo .buffalo) .buffalo
+example : Tree .rc := clause (buffaloBison .pn .n) .v
 
 -- "[that] Buffalo buffalo" = [that] the city bully
 #guard_msgs (drop info) in
-#check_failure (RC.mk (.pn .city .buffalo) .buffalo)
+#check_failure (clause (city .pn) .v)
 
-example : NP .pl := .pn .people .buffalo
+example : Tree (.np .pl) := people .pn
 
-example : RC := .mk (.rc (.n .buffalo) (.mk (.n .buffalo) .buffalo)) .buffalo
+example : Tree .rc := clause (relative (bison .n) (clause (bison .n) .v)) .v
 
-example : VP := .intrans .buffalo
+example : Tree .vp := intrans .v
 
-example : VP := .trans .buffalo (.n .buffalo)
+example : Tree .vp := trans .v (bison .n)
 
-example : VP := .trans .buffalo (.pn .city .buffalo)
+example : Tree .vp := trans .v (city .pn)
 
-example : S := .decl (.n .buffalo) (.intrans .buffalo)
+example : Tree .s := decl (bison .n) (intrans .v)
 
-example : S := .imp (.intrans .buffalo)
+example : Tree .s := imp (intrans .v)
 
 #guard_msgs (drop info) in
-#check_failure (S.decl (.pn .city .buffalo) (.intrans .buffalo))
+#check_failure (decl (city .pn) (intrans .v))
 
 end Buffalo.Examples

@@ -1,32 +1,32 @@
 import Buffalo.Yield
 
 namespace Buffalo.Examples
-open Buffalo
+open Buffalo Rule
 
-def nested : S :=
-  .decl (.rc (.pnN .buffalo .buffalo) (.mk (.n .buffalo) .buffalo))
-        (.trans .buffalo (.pn .city .buffalo))
+def nested : Tree .s :=
+  decl (relative (buffaloBison .pn .n) (clause (bison .n) .v))
+       (trans .v (city .pn))
 
 #guard nested.render == "Buffalo buffalo buffalo buffalo buffalo Buffalo."
-#guard nested.render { group := Cat.parens } == "(((Buffalo buffalo) ((buffalo) buffalo)) (buffalo (Buffalo)))."
+#guard nested.render { group := Sym.parens } == "(((Buffalo buffalo) ((buffalo) buffalo)) (buffalo (Buffalo)))."
 #guard nested.render { spell := Lex.gloss } == "Buffalo bison that bison bully bully Buffalo."
-#guard nested.render { group := Cat.parens, spell := Lex.gloss } == "(((Buffalo bison) (that (bison) bully)) (bully (Buffalo)))."
-#guard nested.render { group := Cat.labelled, spell := Lex.gloss } ==
+#guard nested.render { group := Sym.parens, spell := Lex.gloss } == "(((Buffalo bison) (that (bison) bully)) (bully (Buffalo)))."
+#guard nested.render { group := Sym.labelled, spell := Lex.gloss } ==
   "[S [NP [NP Buffalo bison] [RC that [NP bison] bully]] [VP bully [NP Buffalo]]]."
 
-def people : S := .decl (.pn .people .buffalo) (.intrans .buffalo)
+def peopleBully : Tree .s := decl (people .pn) (intrans .v)
 
-#guard people.render == "Buffalo buffalo."
-#guard people.render { group := Cat.parens } == "((Buffalo) (buffalo))."
-#guard people.render { spell := Lex.gloss } == "Buffalo people bully."
-#guard people.render { group := Cat.parens, spell := Lex.gloss } == "((Buffalo people) (bully))."
+#guard peopleBully.render == "Buffalo buffalo."
+#guard peopleBully.render { group := Sym.parens } == "((Buffalo) (buffalo))."
+#guard peopleBully.render { spell := Lex.gloss } == "Buffalo people bully."
+#guard peopleBully.render { group := Sym.parens, spell := Lex.gloss } == "((Buffalo people) (bully))."
 
-def command : S := .imp (.trans .buffalo (.n .buffalo))
+def command : Tree .s := imp (trans .v (bison .n))
 
 #guard command.render == "Buffalo buffalo."
-#guard command.render { group := Cat.parens } == "((Buffalo (buffalo)))."
+#guard command.render { group := Sym.parens } == "((Buffalo (buffalo)))."
 #guard command.render { spell := Lex.gloss } == "Bully bison."
-#guard command.render { group := Cat.parens, spell := Lex.gloss } == "((Bully (bison)))."
-#guard command.render { group := Cat.labelled } == "[S [VP Buffalo [NP buffalo]]]."
+#guard command.render { group := Sym.parens, spell := Lex.gloss } == "((Bully (bison)))."
+#guard command.render { group := Sym.labelled } == "[S [VP Buffalo [NP buffalo]]]."
 
 end Buffalo.Examples

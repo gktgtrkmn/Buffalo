@@ -8,13 +8,6 @@ inductive Lex where
   | that
   deriving Repr, DecidableEq, Inhabited
 
-inductive Cat where
-  | np
-  | rc
-  | vp
-  | s
-  deriving Repr, DecidableEq, Inhabited
-
 structure Chunk where
   before : String := ""
   text   : String
@@ -43,52 +36,51 @@ def Lex.gloss : Lex -> List String
   | .people     => ["people"]
   | .that       => ["that"]
 
-def Cat.label : Cat -> String
-  | .np => "NP"
-  | .rc => "RC"
-  | .vp => "VP"
-  | .s  => "S"
+def Sym.label : Sym -> String
+  | .word .city => "PN"
+  | .word .noun => "N"
+  | .word .verb => "V"
+  | .np _       => "NP"
+  | .rc         => "RC"
+  | .vp         => "VP"
+  | .s          => "S"
 
-def Cat.flat : Cat -> List Chunk -> List Chunk :=
+def Sym.flat : Sym -> List Chunk -> List Chunk :=
   fun _ => id
 
-def Cat.parens : Cat -> List Chunk -> List Chunk :=
+def Sym.parens : Sym -> List Chunk -> List Chunk :=
   fun _ => Chunk.enclose "(" ")"
 
-def Cat.labelled : Cat -> List Chunk -> List Chunk :=
-  fun c => Chunk.enclose s!"[{c.label} " "]"
+def Sym.labelled : Sym -> List Chunk -> List Chunk :=
+  fun sym => Chunk.enclose s!"[{sym.label} " "]"
 
 structure Style where
   spell : Lex -> List String := Lex.literal
-  group : Cat -> List Chunk -> List Chunk := Cat.flat
+  group : Sym -> List Chunk -> List Chunk := Sym.flat
 
 def Style.leaf (st : Style) (l : Lex) : List Chunk :=
   (st.spell l).map ({ text := · })
 
-def Reading.yield {k : Number} (st : Style) : Reading k -> List Chunk
-  | .city   => st.leaf (.word .city)
-  | .people => st.leaf (.word .city) ++ st.leaf .people
+def Rule.before {sym : Sym} {syms : List Sym} : Rule sym syms -> List Lex
+  | .clause => [.that]
+  | _       => []
+
+def Rule.after {sym : Sym} {syms : List Sym} : Rule sym syms -> List Lex
+  | .people => [.people]
+  | _       => []
 
 mutual
-  def NP.yield {k : Number} (st : Style) : NP k -> List Chunk
-    | .n _       => st.group .np (st.leaf (.word .noun))
-    | .pnN _ _   => st.group .np (st.leaf (.word .city) ++ st.leaf (.word .noun))
-    | .pn r _    => st.group .np (r.yield st)
-    | .rc np rc  => st.group .np (np.yield st ++ rc.yield st)
+  def Tree.yield {sym : Sym} (st : Style) : Tree sym -> List Chunk
+    | .word w          => st.leaf (.word w)
+    | .node rule parts =>
+      st.group sym (rule.before.flatMap st.leaf ++ parts.yield st ++ rule.after.flatMap st.leaf)
 
-  def RC.yield (st : Style) : RC -> List Chunk
-    | .mk np _ => st.group .rc (st.leaf .that ++ np.yield st ++ st.leaf (.word .verb))
+  def Parts.yield {syms : List Sym} (st : Style) : Parts syms -> List Chunk
+    | .nil            => []
+    | .cons head tail => head.yield st ++ tail.yield st
 end
 
-def VP.yield (st : Style) : VP -> List Chunk
-  | .intrans _   => st.group .vp (st.leaf (.word .verb))
-  | .trans _ obj => st.group .vp (st.leaf (.word .verb) ++ obj.yield st)
-
-def S.yield (st : Style) : S -> List Chunk
-  | .decl subj vp => st.group .s (subj.yield st ++ vp.yield st)
-  | .imp vp       => st.group .s (vp.yield st)
-
-def S.render (s : S) (st : Style := {}) : String :=
-  " ".intercalate ((s.yield st).modifyHead Chunk.capitalize |>.map Chunk.toString) ++ "."
+def Tree.render (t : Tree .s) (st : Style := {}) : String :=
+  " ".intercalate ((t.yield st).modifyHead Chunk.capitalize |>.map Chunk.toString) ++ "."
 
 end Buffalo

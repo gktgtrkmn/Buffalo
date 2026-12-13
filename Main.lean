@@ -1,18 +1,41 @@
 import Buffalo
 
-open Buffalo in
-def wikipedia : S :=
-  .decl (.rc (.pnN .buffalo .buffalo) (.mk (.pnN .buffalo .buffalo) .buffalo))
-        (.trans .buffalo (.pnN .buffalo .buffalo))
+open Buffalo Rule in
+def wikipedia : Tree .s :=
+  decl (relative (buffaloBison .pn .n) (clause (buffaloBison .pn .n) .v))
+       (trans .v (buffaloBison .pn .n))
 
 open Buffalo in
 def styles : List Style :=
   [ {}
-  , { group := Cat.parens }
+  , { group := Sym.parens }
   , { spell := Lex.gloss }
-  , { spell := Lex.gloss, group := Cat.parens }
-  , { spell := Lex.gloss, group := Cat.labelled }
+  , { spell := Lex.gloss, group := Sym.parens }
+  , { spell := Lex.gloss, group := Sym.labelled }
   ]
 
-def main : IO Unit :=
-  styles.forM (IO.println <| wikipedia.render ·)
+def usage : String :=
+  "usage: buffalo [count N | list N | svg N]"
+
+open Buffalo in
+def run : String -> Nat -> Option (List String)
+  | "count", n => some [toString (count n)]
+  | "list", n  => some ((sentences n).map (·.render { spell := Lex.gloss }))
+  | "svg", n   => some [Svg.render n]
+  | _, _       => none
+
+def main : List String -> IO UInt32
+  | [] => do
+    styles.forM (IO.println <| wikipedia.render ·)
+    return 0
+  | [command, n] =>
+    match n.toNat?.bind (run command) with
+    | some lines => do
+      lines.forM (IO.println ·)
+      return 0
+    | none => do
+      IO.eprintln usage
+      return 1
+  | _ => do
+    IO.eprintln usage
+    return 1
