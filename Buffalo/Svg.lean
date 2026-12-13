@@ -17,6 +17,12 @@ def label : Sym -> String
   | .np .pl => "NP pl"
   | sym     => sym.label
 
+def nodeKey (node : Node) : String :=
+  s!"{label node.sym}-{node.length}"
+
+def stepKey (step : Step) : String :=
+  s!"{nodeKey step.node}>{",".intercalate (step.parts.map nodeKey)}"
+
 def color : Sym -> String
   | .word _ => "#57606a"
   | .np .sg => "#0a7ea4"
@@ -80,7 +86,9 @@ def alternative (n : Nat) (node : Node) (total index : Nat) (parts : List Node) 
       ++ tag "circle" [("cx", s!"{dot.x}"), ("cy", s!"{dot.y}"), ("r", "4"), ("fill", stroke)]
 
 def edges (n : Nat) (p : Packed) : String :=
-  String.join (p.alts.zipIdx.map fun (parts, i) => alternative n p.node p.alts.length i parts)
+  String.join (p.alts.zipIdx.map fun (parts, i) =>
+    tag "g" [("class", "alt"), ("data-alt", stepKey ⟨p.node, parts⟩)]
+      (alternative n p.node p.alts.length i parts))
 
 def text (p : Point) (size anchor fill body : String) : String :=
   tag "text"
@@ -89,18 +97,19 @@ def text (p : Point) (size anchor fill body : String) : String :=
 
 def box (n : Nat) (trees : Nat) (node : Node) : String :=
   let c := center n node
-  tag "rect"
-    [ ("x", s!"{c.x - halfWidth}")
-    , ("y", s!"{c.y - halfHeight}")
-    , ("width", s!"{2 * halfWidth}")
-    , ("height", s!"{2 * halfHeight}")
-    , ("rx", "8")
-    , ("fill", "white")
-    , ("stroke", color node.sym)
-    , ("stroke-width", "2")
-    ]
-    ++ text { c with y := c.y - 2 } "14" "middle" (color node.sym) (label node.sym)
-    ++ text { c with y := c.y + 13 } "11" "middle" "#57606a" (if trees = 1 then "1 tree" else s!"{trees} trees")
+  tag "g" [("class", "node"), ("data-node", nodeKey node)] <|
+    tag "rect"
+      [ ("x", s!"{c.x - halfWidth}")
+      , ("y", s!"{c.y - halfHeight}")
+      , ("width", s!"{2 * halfWidth}")
+      , ("height", s!"{2 * halfHeight}")
+      , ("rx", "8")
+      , ("fill", "white")
+      , ("stroke", color node.sym)
+      , ("stroke-width", "2")
+      ]
+      ++ text { c with y := c.y - 2 } "14" "middle" (color node.sym) (label node.sym)
+      ++ text { c with y := c.y + 13 } "11" "middle" "#57606a" (if trees = 1 then "1 tree" else s!"{trees} trees")
 
 def rowLabel (n : Nat) (i : Nat) : String :=
   let body :=

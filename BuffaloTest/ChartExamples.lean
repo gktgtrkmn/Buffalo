@@ -27,6 +27,13 @@ open Buffalo
 #guard (sentences 8).any fun s => s.render { spell := Lex.gloss, group := Sym.labelled } ==
   "[S [NP [NP Buffalo bison] [RC that [NP Buffalo bison] bully]] [VP bully [NP Buffalo bison]]]."
 
+#guard (List.range 9).all fun n => (sentences n).all (·.length == n)
+
+#guard (List.range 7).all fun n =>
+  let packed := forest n
+  (sentences n).all fun t => t.steps.all fun step =>
+    packed.any fun p => p.node = step.node && p.alts.contains step.parts
+
 #guard forest 0 == []
 
 #guard forest 2 ==

@@ -3,8 +3,14 @@ version = "0.1.0"
 defaultTargets = ["buffalo"]
 testDriver = "BuffaloTest"
 
+[[input_dir]]
+name = "web"
+path = "web"
+text = true
+
 [[lean_lib]]
 name = "Buffalo"
+needs = ["web"]
 
 [[lean_lib]]
 name = "BuffaloTest"

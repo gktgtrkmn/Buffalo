@@ -15,13 +15,14 @@ def styles : List Style :=
   ]
 
 def usage : String :=
-  "usage: buffalo [count N | list N | svg N]"
+  "usage: buffalo [count N | list N | svg N | html N]"
 
 open Buffalo in
 def run : String -> Nat -> Option (List String)
   | "count", n => some [toString (count n)]
   | "list", n  => some ((sentences n).map (·.render { spell := Lex.gloss }))
   | "svg", n   => some [Svg.render n]
+  | "html", n  => some [Page.render n]
   | _, _       => none
 
 def main : List String -> IO UInt32

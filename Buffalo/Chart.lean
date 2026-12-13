@@ -25,6 +25,35 @@ structure Node where
   length : Nat
   deriving Repr, DecidableEq, Inhabited
 
+mutual
+  def Tree.length {sym : Sym} : Tree sym -> Nat
+    | .word _       => 1
+    | .node _ parts => parts.length
+
+  def Parts.length {syms : List Sym} : Parts syms -> Nat
+    | .nil            => 0
+    | .cons head tail => head.length + tail.length
+end
+
+def Parts.nodes {syms : List Sym} : Parts syms -> List Node
+  | .nil                         => []
+  | .cons (sym := sym) head tail => ⟨sym, head.length⟩ :: tail.nodes
+
+structure Step where
+  node  : Node
+  parts : List Node
+  deriving Repr, DecidableEq, Inhabited
+
+mutual
+  def Tree.steps {sym : Sym} : Tree sym -> List Step
+    | .word w       => [⟨⟨.word w, 1⟩, []⟩]
+    | .node _ parts => ⟨⟨sym, parts.length⟩, parts.nodes⟩ :: parts.steps
+
+  def Parts.steps {syms : List Sym} : Parts syms -> List Step
+    | .nil            => []
+    | .cons head tail => head.steps ++ tail.steps
+end
+
 inductive Split : List Sym -> Type where
   | nil : Split []
   | cons {sym : Sym} {syms : List Sym} (length : Nat) (rest : Split syms) : Split (sym :: syms)

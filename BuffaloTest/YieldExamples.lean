@@ -29,4 +29,18 @@ def command : Tree .s := imp (trans .v (bison .n))
 #guard command.render { group := Sym.parens, spell := Lex.gloss } == "((Bully (bison)))."
 #guard command.render { group := Sym.labelled } == "[S [VP Buffalo [NP buffalo]]]."
 
+#guard (command.pieces { spell := Lex.gloss }).map (·.sym) ==
+  [some .vp, none, some (.np .pl), some .s]
+
+#guard ((decl (relative (bison .n) (clause (people .pn) .v)) (intrans .v)).pieces
+    { spell := Lex.gloss }).filterMap (fun p => p.sym.map (p.text, ·)) ==
+  [ ("Bison", .np .pl)
+  , ("that", .rc)
+  , ("Buffalo", .np .pl)
+  , ("people", .np .pl)
+  , ("bully", .rc)
+  , ("bully", .vp)
+  , (".", .s)
+  ]
+
 end Buffalo.Examples

@@ -4,3 +4,4 @@ import Buffalo.Grammar
 import Buffalo.Yield
 import Buffalo.Chart
 import Buffalo.Svg
+import Buffalo.Page
