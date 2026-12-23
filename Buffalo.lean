@@ -3,5 +3,6 @@
 import Buffalo.Grammar
 import Buffalo.Yield
 import Buffalo.Chart
+import Buffalo.ChartCorrectness
 import Buffalo.Svg
 import Buffalo.Page
